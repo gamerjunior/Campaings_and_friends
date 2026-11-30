@@ -1,4 +1,4 @@
-package com.example.campaingsandfriends.ui.screen
+package com.example.campaingsandfriends.ui.screen.PersonajeScreenPackage
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

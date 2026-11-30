@@ -1,4 +1,4 @@
-package com.example.campaingsandfriends.ui.screen
+package com.example.campaingsandfriends.ui.screen.PersonajeScreenPackage
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,7 +61,7 @@ fun DetallePersonajeScreen(
             }
             Image(
                 modifier = Modifier.size(128.dp),
-                painter = painterResource(com.example.campaingsandfriends.R.drawable.image_mokup),
+                painter = painterResource(R.drawable.image_mokup),
                 contentDescription = "Imagen personaje"
             )
             Box(

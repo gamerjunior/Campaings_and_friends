@@ -28,6 +28,7 @@ import com.example.campaingsandfriends.ui.components.CardCampania
 @Composable
 fun HomeScreen(
     modifier: Modifier,
+
     campanias: List<Campania>,
     onCampaniaListClick: (Long) -> Unit,
     onNuevaCampaniaClick: () -> Unit

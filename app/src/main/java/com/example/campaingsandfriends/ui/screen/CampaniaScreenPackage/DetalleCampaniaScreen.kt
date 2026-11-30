@@ -1,11 +1,10 @@
-package com.example.campaingsandfriends.ui.screen
+package com.example.campaingsandfriends.ui.screen.CampaniaScreenPackage
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,35 +30,45 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.campaingsandfriends.R
 import com.example.campaingsandfriends.model.Campania
+import com.example.campaingsandfriends.model.Personaje
 
 @Composable
 fun DetalleCampaniaScreen(
-    modifier: Modifier,
-    campania: Campania
+    modifier: Modifier = Modifier,
+    campania: Campania,
+    personajes: List<Personaje> = emptyList(),
+    onPersonajeClick: (Long) -> Unit = {}
 ){
+    var selectedTabIndex by remember { mutableIntStateOf(0) }
+    val tabs = listOf("Información", "Personajes (${personajes.size})")
 
     Column(
-        modifier = modifier.fillMaxWidth().fillMaxHeight(),
+        modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Top
-
     ) {
         Image(
-            modifier = Modifier.align(Alignment.CenterHorizontally).size(256.dp),
+            modifier = Modifier.align(Alignment.CenterHorizontally).size(200.dp),
             painter = painterResource(R.drawable.image_mokup),
             contentDescription = "Imagen campaña"
         )
 
-        DatoCampania("Campaña: ${campania.nombre}")
-        DatoCampania("Master: ${campania.master}")
-        DatoCampania("Numero de jugadores: ${campania.Njugadores.toString()}")
-        DatoCampania("Numero de sesiones: ${campania.Nsesiones.toString()}")
+        PrimaryTabRow(selectedTabIndex = selectedTabIndex) {
+            tabs.forEachIndexed { index, title ->
+                Tab(
+                    selected = selectedTabIndex == index,
+                    onClick = { selectedTabIndex = index },
+                    text = { Text(title) }
+                )
+            }
+        }
 
-        Text(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).align(Alignment.CenterHorizontally), text = "Anotaciones")
-
-        anotacionesList(
-            modifier = Modifier.weight(1f),
-            anotaciones = campania.anotaciones
-        )
+        when (selectedTabIndex) {
+            0 -> CampaniaScreen(campania = campania)
+            1 -> ListaPersonajesCampania(
+                personajes = personajes,
+                onPersonajeClick = onPersonajeClick
+            )
+        }
     }
 }
 

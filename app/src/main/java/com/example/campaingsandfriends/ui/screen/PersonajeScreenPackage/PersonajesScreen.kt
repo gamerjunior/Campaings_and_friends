@@ -1,4 +1,4 @@
-package com.example.campaingsandfriends.ui.screen
+package com.example.campaingsandfriends.ui.screen.PersonajeScreenPackage
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +25,8 @@ fun PersonajesScreen(
     modifier: Modifier = Modifier,
     personajes: List<Personaje>,
     onPersonajeClick: (Long) -> Unit,
+    onEditarPersonajeClick: (Long) -> Unit,
+    onBorrarPersonajeClick: (Long) -> Unit,
     onNuevoPersonajeClick: () -> Unit = {}
 ){
     Column(
@@ -33,6 +35,8 @@ fun PersonajesScreen(
         PersonajeList(
             modifier = Modifier.weight(1f),
             personajes = personajes,
+            onEditarPersonajeClick = onEditarPersonajeClick,
+            onBorrarPersonajeClick = onBorrarPersonajeClick,
             onPersonajeClick = { onPersonajeClick(it) }
         )
 
@@ -47,7 +51,9 @@ fun PersonajesScreen(
 fun PersonajeList(
     modifier: Modifier,
     personajes: List<Personaje>,
-    onPersonajeClick: (Long) -> Unit
+    onPersonajeClick: (Long) -> Unit,
+    onEditarPersonajeClick: (Long) -> Unit,
+    onBorrarPersonajeClick: (Long) -> Unit
 ){
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -58,7 +64,9 @@ fun PersonajeList(
             CardPersonaje(
                 personaje = personajes[personaje],
                 onClick = { onPersonajeClick(it) },
-                modifier = Modifier
+                modifier = Modifier,
+                onEditarClick = { onEditarPersonajeClick(it) },
+                onBorrarClick = { onBorrarPersonajeClick(it) }
             )
         }
     }
@@ -103,6 +111,8 @@ fun PersonajesScreenPreview(){
             ),
         ),
         onPersonajeClick = {},
-        onNuevoPersonajeClick = {}
+        onNuevoPersonajeClick = {},
+        onEditarPersonajeClick = {},
+        onBorrarPersonajeClick = {}
     )
 }

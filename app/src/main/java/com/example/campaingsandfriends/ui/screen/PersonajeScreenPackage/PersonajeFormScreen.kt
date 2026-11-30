@@ -1,4 +1,4 @@
-package com.example.campaingsandfriends.ui.screen
+package com.example.campaingsandfriends.ui.screen.PersonajeScreenPackage
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.campaingsandfriends.model.Atributos
+import com.example.campaingsandfriends.model.Campania
 import com.example.campaingsandfriends.model.CatalogoRazas
 import com.example.campaingsandfriends.model.CatalogoSubclases
 import com.example.campaingsandfriends.model.CatalogoSubrazas
@@ -66,10 +67,12 @@ private fun calcularCostoAtributo(valor: Int): Int {
 fun PersonajeFormScreen(
     modifier: Modifier = Modifier,
     personajeInicial: Personaje? = null,
+    campanias: List<Campania> = emptyList(),
     onSaveClick: (Personaje) -> Unit,
     onCancelarClick: () -> Unit
 ) {
     var nombre by remember { mutableStateOf(personajeInicial?.nombre ?: "") }
+    var campaniaSeleccionadaId by remember { mutableStateOf<Long?>(personajeInicial?.campaniaId) }
     var razaSeleccionada by remember { mutableStateOf(personajeInicial?.raza ?: CatalogoRazas.VACIO) }
     var subrazaSeleccionada by remember { mutableStateOf<SubrazaDnd?>(personajeInicial?.subraza) }
     var claseSeleccionada by remember { mutableStateOf(personajeInicial?.clase ?: ClaseDnd.VACIO) }
@@ -104,7 +107,8 @@ fun PersonajeFormScreen(
         )
     }
 
-    // Control del menú desplegable de Raza / Clase
+    // Control del menú desplegable de Raza / Clase / Campaña
+    var expandedCampania by remember { mutableStateOf(false) }
     var expandedRaza by remember { mutableStateOf(false) }
     var expandedSubraza by remember { mutableStateOf(false) }
     var expandedClase by remember { mutableStateOf(false) }
@@ -155,6 +159,44 @@ fun PersonajeFormScreen(
             isError = errorNombre != null,
             supportingText = { errorNombre?.let { Text(text = it, color = MaterialTheme.colorScheme.error) } }
         )
+
+        // Selección de Campaña (Opcional)
+        ExposedDropdownMenuBox(
+            expanded = expandedCampania,
+            onExpandedChange = { expandedCampania = !expandedCampania }
+        ) {
+            val campaniaActual = campanias.find { it.id == campaniaSeleccionadaId }
+            OutlinedTextField(
+                modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+                readOnly = true,
+                value = campaniaActual?.nombre ?: "Sin campaña",
+                onValueChange = {},
+                label = { Text("Campaña asignada") },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedCampania) },
+                colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+            )
+            ExposedDropdownMenu(
+                expanded = expandedCampania,
+                onDismissRequest = { expandedCampania = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text("Sin campaña") },
+                    onClick = {
+                        campaniaSeleccionadaId = null
+                        expandedCampania = false
+                    }
+                )
+                campanias.forEach { campania ->
+                    DropdownMenuItem(
+                        text = { Text(campania.nombre) },
+                        onClick = {
+                            campaniaSeleccionadaId = campania.id
+                            expandedCampania = false
+                        }
+                    )
+                }
+            }
+        }
 
         // Selección de Raza
         ExposedDropdownMenuBox(
@@ -513,7 +555,8 @@ fun PersonajeFormScreen(
                                 actuales = claseSeleccionada.dadoDeGolpe,
                                 temporales = 0
                             ),
-                            competenciasHabilidades = competenciasMap
+                            competenciasHabilidades = competenciasMap,
+                            campaniaId = campaniaSeleccionadaId
                         )
                         onSaveClick(nuevoPersonaje)
                     }

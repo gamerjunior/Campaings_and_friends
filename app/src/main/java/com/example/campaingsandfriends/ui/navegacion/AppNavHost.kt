@@ -1,28 +1,26 @@
 package com.example.campaingsandfriends.ui.navegacion
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.example.campaingsandfriends.model.Campania
-import com.example.campaingsandfriends.model.CatalogoRazas
-import com.example.campaingsandfriends.model.ClaseDnd
-import com.example.campaingsandfriends.model.Personaje
-import com.example.campaingsandfriends.model.PuntosDeVida
-import com.example.campaingsandfriends.ui.screen.CampaniaFormScreen
+import com.example.campaingsandfriends.ui.screen.CampaniaScreenPackage.CampaniaFormScreen
 import com.example.campaingsandfriends.ui.screen.DadoScreen
-import com.example.campaingsandfriends.ui.screen.DetalleCampaniaScreen
-import com.example.campaingsandfriends.ui.screen.DetallePersonajeScreen
+import com.example.campaingsandfriends.ui.screen.CampaniaScreenPackage.DetalleCampaniaScreen
+import com.example.campaingsandfriends.ui.screen.PersonajeScreenPackage.DetallePersonajeScreen
 import com.example.campaingsandfriends.ui.screen.HomeScreen
 import com.example.campaingsandfriends.ui.screen.PerfilScreen
-import com.example.campaingsandfriends.ui.screen.PersonajeFormScreen
-import com.example.campaingsandfriends.ui.screen.PersonajesScreen
+import com.example.campaingsandfriends.ui.screen.PersonajeScreenPackage.PersonajeFormScreen
+import com.example.campaingsandfriends.ui.screen.PersonajeScreenPackage.PersonajesScreen
+import com.example.campaingsandfriends.viewmodel.CCViewModel
 
-object Rutas{
+object Rutas {
 
     const val HOME = "home"
     const val DETALLEPERSONAJE = "detallePersonaje/{personajeId}"
@@ -51,87 +49,10 @@ fun AppNavHost(
     navController: NavHostController,
     modifier: Modifier,
     onPersonajeCargado: (String) -> Unit
-){
-    val listacampanias = remember { mutableListOf(
-        Campania(
-            nombre = "Golpe de los dragones de oror",
-            master = "pablo",
-            Njugadores = 3,
-            jugadores = arrayListOf("saul","carlos","josevi"),
-            anotaciones = arrayListOf("nada","nada dos"),
-            Nsesiones = 3,
-            id = 1
-        ),
-        Campania(
-            nombre = "Nunca brilla el sol",
-            master = "saul",
-            Njugadores = 5,
-            jugadores = arrayListOf("jose","marcos","edu","mi padre","lola lolita"),
-            anotaciones = arrayListOf("nada","nada dos"),
-            Nsesiones = 8 ,
-            id = 2
-        ),
-        Campania(
-            nombre = "buscarle novia al carlos",
-            master = "jose",
-            Njugadores = 4,
-            jugadores = arrayListOf("josevi","adrian","paco","abuelo carlos"),
-            anotaciones = arrayListOf("nada","nada dos"),
-            Nsesiones = 5,
-            id = 3
-        ),
-        Campania(
-            nombre = "la herencia de lord sebastian",
-            master = "saul",
-            Njugadores = 1,
-            jugadores = arrayListOf("zaida"),
-            anotaciones = arrayListOf("nada","nada dos"),
-            Nsesiones = 3,
-            id = 4
-        )
-    )
-    }
-
-    val listapersonajes = remember { mutableListOf(
-        Personaje(
-            nombre = "saúl guerrero",
-            raza = CatalogoRazas.HUMANO,
-            clase = ClaseDnd.GUERRERO,
-            nivel = 10,
-            vida = PuntosDeVida(
-                maximos = 10,
-                actuales = 10,
-                temporales = 0
-            ),
-            id = 1
-        ),
-        Personaje(
-            nombre = "saúl mago",
-            raza = CatalogoRazas.HUMANO,
-            clase = ClaseDnd.MAGO,
-            nivel = 10,
-            vida = PuntosDeVida(
-                maximos = 10,
-                actuales = 10,
-                temporales = 0
-            ),
-            id = 2,
-            slotsActuales = mapOf(1 to 4, 2 to 3, 3 to 3, 4 to 3, 5 to 2)
-        ),
-        Personaje(
-            nombre = "saúl enano",
-            raza = CatalogoRazas.ENANO,
-            clase = ClaseDnd.GUERRERO,
-            nivel = 10,
-            vida = PuntosDeVida(
-                maximos = 10,
-                actuales = 10,
-                temporales = 0
-            ),
-            id = 3
-        ),
-
-    ) }
+) {
+    val viewModel: CCViewModel = viewModel()
+    val listacampanias by viewModel.listacampanias.collectAsStateWithLifecycle()
+    val listapersonajes by viewModel.listapersonajes.collectAsStateWithLifecycle()
 
     NavHost(
         navController = navController,
@@ -145,15 +66,21 @@ fun AppNavHost(
                 onCampaniaListClick = {
                     navController.navigate(Rutas.detalleCampaniaConId(it))
                 },
-                onNuevaCampaniaClick = {navController.navigate(Rutas.NUEVA_CAMPANIA)}
+                onNuevaCampaniaClick = { navController.navigate(Rutas.NUEVA_CAMPANIA) }
             )
         }
-        composable(Rutas.DETALLECAMPANIA,
+        composable(
+            Rutas.DETALLECAMPANIA,
             arguments = listOf(navArgument("campaniaId") { type = NavType.LongType })
         ) { arg ->
+            val campaniaId = arg.arguments?.getLong("campaniaId")
             DetalleCampaniaScreen(
                 modifier = Modifier,
-                campania = listacampanias.find { it.id == arg.arguments?.getLong("campaniaId") }!!
+                campania = listacampanias.find { it.id == campaniaId }!!,
+                personajes = listapersonajes.filter { it.campaniaId == campaniaId },
+                onPersonajeClick = { personajeId ->
+                    navController.navigate(Rutas.detallePersonajeConId(personajeId))
+                }
             )
         }
 
@@ -162,7 +89,13 @@ fun AppNavHost(
                 modifier = Modifier,
                 personajes = listapersonajes,
                 onPersonajeClick = { navController.navigate(Rutas.detallePersonajeConId(it)) },
-                onNuevoPersonajeClick = { navController.navigate(Rutas.NUEVO_PERSONAJE) }
+                onNuevoPersonajeClick = { navController.navigate(Rutas.NUEVO_PERSONAJE) },
+                onEditarPersonajeClick = {
+                    navController.navigate(Rutas.formularioPersonajeConId(it))
+                },
+                onBorrarPersonajeClick = { id ->
+                    viewModel.eliminarPersonaje(id)
+                },
             )
         }
 
@@ -177,7 +110,7 @@ fun AppNavHost(
         ) { arg ->
             DetallePersonajeScreen(
                 modifier = Modifier,
-                personaje = listapersonajes.find { it.id == arg.arguments?.getLong("personajeId")} !!,
+                personaje = listapersonajes.find { it.id == arg.arguments?.getLong("personajeId") }!!,
                 onPersonajeCargado = onPersonajeCargado
             )
         }
@@ -187,12 +120,12 @@ fun AppNavHost(
             )
         }
 
-        composable(Rutas.NUEVA_CAMPANIA){
+        composable(Rutas.NUEVA_CAMPANIA) {
             CampaniaFormScreen(
                 modifier = Modifier,
                 campaniaInicial = null,
-                onSaveClick = {
-                    listacampanias.add(it)
+                onSaveClick = { nuevaCampania ->
+                    viewModel.agregarCampania(nuevaCampania)
                     navController.popBackStack()
                 },
                 onCancelarClick = { navController.popBackStack() }
@@ -202,20 +135,15 @@ fun AppNavHost(
         composable(
             Rutas.EDITAR_CAMPANIA,
             arguments = listOf(navArgument("campaniaId") { type = NavType.LongType })
-        ){ arg ->
+        ) { arg ->
             CampaniaFormScreen(
                 modifier = Modifier,
                 onSaveClick = { campaniaActualizada ->
-                    val indice = listacampanias.indexOfFirst { it.id == campaniaActualizada.id }
-
-                    if (indice != -1) {
-                        listacampanias[indice] = campaniaActualizada
-                    }
-
+                    viewModel.actualizarCampania(campaniaActualizada)
                     navController.popBackStack()
                 },
                 onCancelarClick = { navController.popBackStack() },
-                campaniaInicial = listacampanias.find { it.id == arg.arguments?.getLong("campaniaId") } !!
+                campaniaInicial = listacampanias.find { it.id == arg.arguments?.getLong("campaniaId") }!!
             )
         }
 
@@ -223,8 +151,9 @@ fun AppNavHost(
             PersonajeFormScreen(
                 modifier = Modifier,
                 personajeInicial = null,
+                campanias = listacampanias,
                 onSaveClick = { nuevoPersonaje ->
-                    listapersonajes.add(nuevoPersonaje)
+                    viewModel.agregarPersonaje(nuevoPersonaje)
                     navController.popBackStack()
                 },
                 onCancelarClick = { navController.popBackStack() }
@@ -238,11 +167,9 @@ fun AppNavHost(
             PersonajeFormScreen(
                 modifier = Modifier,
                 personajeInicial = listapersonajes.find { it.id == arg.arguments?.getLong("personajeId") },
+                campanias = listacampanias,
                 onSaveClick = { personajeActualizado ->
-                    val indice = listapersonajes.indexOfFirst { it.id == personajeActualizado.id }
-                    if (indice != -1) {
-                        listapersonajes[indice] = personajeActualizado
-                    }
+                    viewModel.actualizarPersonaje(personajeActualizado)
                     navController.popBackStack()
                 },
                 onCancelarClick = { navController.popBackStack() }
@@ -250,15 +177,3 @@ fun AppNavHost(
         }
     }
 }
-// para mas adelante, en el view model
-//fun buscarPersonaje(id: Long) : Personaje{
-//
-//
-//    return listapersonajes.find { it.id == id }!!
-//}
-//
-//fun buscarCampania(id: Long) : Campania{
-//
-//
-//    return listacampanias.find { it.id == id }!!
-//}

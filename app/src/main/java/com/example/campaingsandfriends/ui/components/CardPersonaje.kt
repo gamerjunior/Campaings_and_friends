@@ -32,12 +32,15 @@ import com.example.campaingsandfriends.model.CatalogoRazas
 import com.example.campaingsandfriends.model.ClaseDnd
 import com.example.campaingsandfriends.model.Personaje
 import com.example.campaingsandfriends.model.PuntosDeVida
+import com.example.campaingsandfriends.ui.navegacion.Rutas
 
 @Composable
 fun CardPersonaje(
     modifier: Modifier,
     personaje: Personaje,
     onClick: (Long) -> Unit,
+    onEditarClick: (Long) -> Unit = {},
+    onBorrarClick: (Long) -> Unit = {}
 ){
     Card(
         modifier = modifier.height(100.dp).fillMaxWidth(),
@@ -66,6 +69,29 @@ fun CardPersonaje(
                 )
             }
 
+            var expanded by remember { mutableStateOf(false) }
+            Box(
+                modifier = Modifier
+            ) {
+                IconButton(onClick = { expanded = !expanded }) {
+                    Icon(painter = painterResource(id = R.drawable.baseline_menu_open_24), contentDescription = "More options")
+                }
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Editar") },
+                        onClick = { onEditarClick(personaje.id) }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Borrar") },
+                        onClick = { onBorrarClick(personaje.id)}
+                    )
+                }
+            }
+            
+            
         }
     }
 }
@@ -75,34 +101,14 @@ fun CardPersonaje(
 fun MenuEdicion(
     onClick: (Long) -> Unit
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    Box(
-        modifier = Modifier
-            .padding(16.dp)
-    ) {
-        IconButton(onClick = { expanded = !expanded }) {
-            Icon(painter = painterResource(id = R.drawable.edit), contentDescription = "More options")
-        }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text("Editar") },
-                onClick = { onClick }
-            )
-            DropdownMenuItem(
-                text = { Text("Borrar") },
-                onClick = { /* Do something... */ }
-            )
-        }
-    }
+
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun CardPersonajePreview(){
-    CardPersonaje(modifier = Modifier,
+    CardPersonaje(
+        modifier = Modifier,
         Personaje(
             nombre = "saúl",
             raza = CatalogoRazas.HUMANO,
@@ -115,5 +121,8 @@ private fun CardPersonajePreview(){
             ),
             id = 1
         ),
-        onClick = {})
+        onClick = {},
+        onEditarClick = {},
+        onBorrarClick = {}
+    )
 }
