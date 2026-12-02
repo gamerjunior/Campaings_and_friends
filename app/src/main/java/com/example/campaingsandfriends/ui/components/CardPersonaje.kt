@@ -81,11 +81,21 @@ fun CardPersonaje(
                     onDismissRequest = { expanded = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Editar") },
+                        {
+                            Icon(
+                                painter = painterResource(id = R.drawable.edit),
+                                contentDescription = "Borrar"
+                            )
+                        },
                         onClick = { onEditarClick(personaje.id) }
                     )
                     DropdownMenuItem(
-                        text = { Text("Borrar") },
+                        {
+                            Icon(
+                                painter = painterResource(id = R.drawable.baseline_delete_24),
+                                contentDescription = "Borrar"
+                            )
+                        },
                         onClick = { onBorrarClick(personaje.id)}
                     )
                 }
