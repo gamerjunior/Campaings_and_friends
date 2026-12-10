@@ -128,6 +128,41 @@ class CCViewModel : ViewModel() {
         _listacampanias.value = _listacampanias.value.filter { it.id != campaniaId }
     }
 
+    fun registrarTiradaAtributo(personaje: Personaje, nombreAtributo: String, valorAtributo: Int): String {
+        val dado = (1..20).random()
+        val mod = personaje.atributosFinales.obtenerModificador(valorAtributo)
+        val total = dado + mod
+        val modSigno = if (mod >= 0) "+$mod" else "$mod"
+        val registro = "${personaje.nombre} realizó una tirada de $nombreAtributo: $total (Dado: $dado $modSigno)"
+
+        val cId = personaje.campaniaId
+        if (cId != null) {
+            val campania = _listacampanias.value.find { it.id == cId }
+            if (campania != null) {
+                val nuevasTiradas = ArrayList(campania.tiradas).apply { add(registro) }
+                actualizarCampania(campania.copy(tiradas = nuevasTiradas))
+            }
+        }
+
+        return registro
+    }
+
+    fun registrarTiradaDado(personaje: Personaje, caras: Int): String {
+        val resultado = (1..caras).random()
+        val registro = "${personaje.nombre} realizó una tirada de 1d$caras: $resultado"
+
+        val cId = personaje.campaniaId
+        if (cId != null) {
+            val campania = _listacampanias.value.find { it.id == cId }
+            if (campania != null) {
+                val nuevasTiradas = ArrayList(campania.tiradas).apply { add(registro) }
+                actualizarCampania(campania.copy(tiradas = nuevasTiradas))
+            }
+        }
+
+        return registro
+    }
+
 // funciones para usar en con el room(cuando hagamos las consultas,
 // de momento es solo una orientacion para no perderme)
 //    fun obtenerPersonajesDeCampania(campaniaId: Long): List<Personaje> {

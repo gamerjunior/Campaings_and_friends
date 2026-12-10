@@ -2,6 +2,7 @@ package com.example.campaingsandfriends.ui.screen.PersonajeScreenPackage
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,6 +35,7 @@ fun RasgosScreen(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(8.dp),
+            contentPadding = PaddingValues(bottom = 80.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(rasgos.size) { index ->

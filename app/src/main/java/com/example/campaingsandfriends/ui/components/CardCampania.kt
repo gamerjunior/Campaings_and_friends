@@ -1,8 +1,8 @@
 package com.example.campaingsandfriends.ui.components
 
-
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,9 +27,10 @@ import com.example.campaingsandfriends.ui.theme.Primario
 
 @Composable
 fun CardCampania(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     campania: Campania,
-    onClick: (Long) -> Unit
+    onClick: (Long) -> Unit,
+    onBorrarClick: (Long) -> Unit = {}
 ){
     Card(
         modifier = modifier.size(370.dp),
@@ -36,55 +39,61 @@ fun CardCampania(
             containerColor = Primario
         )
     ) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(10.dp)
-                .align(Alignment.CenterHorizontally)
-                .weight(0.6f),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        Box(modifier = Modifier.fillMaxSize()) {
+            IconButton(
+                onClick = { onBorrarClick(campania.id) },
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.baseline_delete_24),
+                    contentDescription = "Eliminar campaña"
+                )
+            }
 
-        ) {
-            Image(
-                modifier = Modifier.align(Alignment.CenterHorizontally).size(64.dp).weight(0.3f),
-                painter = painterResource(R.drawable.image_mokup),
-                contentDescription = "Imagen campaña"
-            )
-
-            Text(
-                modifier = Modifier.align(Alignment.CenterHorizontally).weight(0.3f),
-                text = campania.nombre,
-
-            )
-
-
-            Row(
+            Column(
                 Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .weight(0.4f),
-                verticalAlignment = Alignment.CenterVertically,
+                    .fillMaxSize()
+                    .padding(10.dp)
+                    .align(Alignment.Center),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Image(
-                    modifier = Modifier.size(64.dp),
-                    painter = painterResource(R.drawable.group),
-                    contentDescription = "Imagen jugadores",
-                )
-                Text(
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                    text = ": ${campania.Njugadores}"
-                )
-
-                Spacer(Modifier.width(50.dp))
-
-                Image(
-                    modifier = Modifier.size(64.dp),
+                    modifier = Modifier.align(Alignment.CenterHorizontally).size(64.dp),
                     painter = painterResource(R.drawable.image_mokup),
-                    contentDescription = "Imagen sesiones",
+                    contentDescription = "Imagen campaña"
                 )
+
                 Text(
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                    text = ": ${campania.Nsesiones}"
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    text = campania.nombre,
                 )
+
+                Row(
+                    Modifier.align(Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Image(
+                        modifier = Modifier.size(64.dp),
+                        painter = painterResource(R.drawable.group),
+                        contentDescription = "Imagen jugadores",
+                    )
+                    Text(
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                        text = ": ${campania.Njugadores}"
+                    )
+
+                    Spacer(Modifier.width(50.dp))
+
+                    Image(
+                        modifier = Modifier.size(64.dp),
+                        painter = painterResource(R.drawable.image_mokup),
+                        contentDescription = "Imagen sesiones",
+                    )
+                    Text(
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                        text = ": ${campania.Nsesiones}"
+                    )
+                }
             }
         }
     }

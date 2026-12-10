@@ -48,9 +48,9 @@ object Rutas {
 fun AppNavHost(
     navController: NavHostController,
     modifier: Modifier,
-    onPersonajeCargado: (String) -> Unit
+    onPersonajeCargado: (String) -> Unit,
+    viewModel: CCViewModel = viewModel()
 ) {
-    val viewModel: CCViewModel = viewModel()
     val listacampanias by viewModel.listacampanias.collectAsStateWithLifecycle()
     val listapersonajes by viewModel.listapersonajes.collectAsStateWithLifecycle()
 
@@ -66,7 +66,10 @@ fun AppNavHost(
                 onCampaniaListClick = {
                     navController.navigate(Rutas.detalleCampaniaConId(it))
                 },
-                onNuevaCampaniaClick = { navController.navigate(Rutas.NUEVA_CAMPANIA) }
+                onNuevaCampaniaClick = { navController.navigate(Rutas.NUEVA_CAMPANIA) },
+                onBorrarCampaniaClick = { id ->
+                    viewModel.eliminarCampanias(id)
+                }
             )
         }
         composable(
@@ -108,11 +111,21 @@ fun AppNavHost(
             route = Rutas.DETALLEPERSONAJE,
             arguments = listOf(navArgument("personajeId") { type = NavType.LongType })
         ) { arg ->
-            DetallePersonajeScreen(
-                modifier = Modifier,
-                personaje = listapersonajes.find { it.id == arg.arguments?.getLong("personajeId") }!!,
-                onPersonajeCargado = onPersonajeCargado
-            )
+            val personajeId = arg.arguments?.getLong("personajeId")
+            val personaje = listapersonajes.find { it.id == personajeId }
+            if (personaje != null) {
+                DetallePersonajeScreen(
+                    modifier = Modifier,
+                    personaje = personaje,
+                    onPersonajeCargado = onPersonajeCargado,
+                    onAtributoClick = { nombreAtributo, valor ->
+                        viewModel.registrarTiradaAtributo(personaje, nombreAtributo, valor)
+                    },
+                    onDadoClick = { caras ->
+                        viewModel.registrarTiradaDado(personaje, caras)
+                    }
+                )
+            }
         }
         composable(Rutas.PERFIL) {
             PerfilScreen(

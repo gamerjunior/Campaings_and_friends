@@ -19,13 +19,18 @@ import androidx.compose.ui.graphics.Color
 fun TopBar(
     navController: NavHostController,
     nombrePersonaje: String,
-    nombreCamapania: String
+    nombreCamapania: String,
 ){
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    val personajeId = navBackStackEntry?.arguments?.getLong("personajeId")
-    val campaniaId = navBackStackEntry?.arguments?.getLong("campaniaId")
+    val personajeId = navBackStackEntry?.arguments?.let {
+        if (it.containsKey("personajeId")) it.getLong("personajeId") else null
+    }
+    val campaniaId = navBackStackEntry?.arguments?.let {
+        if (it.containsKey("campaniaId")) it.getLong("campaniaId") else null
+    }
+
     TopAppBar(
         title = {
             if (currentRoute == Rutas.HOME) {
@@ -63,14 +68,6 @@ fun TopBar(
             }
 
         }, actions = {
-            if (currentRoute == Rutas.DETALLECAMPANIA && campaniaId != null){
-                IconButton(onClick = { navController.navigate(Rutas.formularioCampaniaConId(campaniaId)) }) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.edit),
-                        contentDescription = "edit"
-                    )
-                }
-            }
             if (currentRoute == Rutas.DETALLEPERSONAJE && personajeId != null){
                 IconButton(onClick = { navController.navigate(Rutas.formularioPersonajeConId(personajeId)) }) {
                     Icon(

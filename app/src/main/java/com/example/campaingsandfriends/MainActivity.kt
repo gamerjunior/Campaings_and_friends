@@ -12,11 +12,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.campaingsandfriends.ui.navegacion.BottomBar
 import com.example.campaingsandfriends.ui.navegacion.TopBar
 import com.example.campaingsandfriends.ui.theme.CampaingsAndFriendsTheme
 import androidx.navigation.compose.rememberNavController
 import com.example.campaingsandfriends.ui.navegacion.AppNavHost
+import com.example.campaingsandfriends.viewmodel.CCViewModel
 
 
 class MainActivity : ComponentActivity() {
@@ -25,6 +27,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val navController = rememberNavController()
+            val viewModel: CCViewModel = viewModel()
 
             var nombrePersonajeSeleccionado by remember { mutableStateOf("") }
             var nombreCampaniaSeleccionado by remember { mutableStateOf("") }
@@ -34,7 +37,7 @@ class MainActivity : ComponentActivity() {
                             TopBar(
                                 navController = navController,
                                 nombrePersonaje = nombrePersonajeSeleccionado,
-                                nombreCamapania = nombreCampaniaSeleccionado
+                                nombreCamapania = nombreCampaniaSeleccionado,
                             )
                         },
                         bottomBar = {BottomBar(navController = navController)}
@@ -44,6 +47,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding),
+                        viewModel = viewModel,
                         onPersonajeCargado = {nombre ->
                             nombrePersonajeSeleccionado = nombre
                         }

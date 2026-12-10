@@ -2,6 +2,7 @@ package com.example.campaingsandfriends.ui.screen.PersonajeScreenPackage
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -21,7 +22,8 @@ import com.example.campaingsandfriends.ui.theme.Primario
 @Composable
 fun AtributosScreen(
     personaje: Personaje,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAtributoClick: (nombreAtributo: String, valor: Int) -> Unit = { _, _ -> }
 ) {
     val atributos = personaje.atributosFinales
     val listaAtributos = listOf(
@@ -38,6 +40,7 @@ fun AtributosScreen(
         modifier = modifier
             .fillMaxWidth()
             .padding(8.dp),
+        contentPadding = PaddingValues(bottom = 80.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -47,6 +50,7 @@ fun AtributosScreen(
             val modText = if (mod >= 0) "+$mod" else "-$mod"
 
             Card(
+                onClick = { onAtributoClick(nombre, valor) },
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
                     containerColor = Primario

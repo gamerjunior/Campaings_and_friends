@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -25,12 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.campaingsandfriends.R
 import com.example.campaingsandfriends.model.Campania
 import com.example.campaingsandfriends.model.Personaje
+import com.example.campaingsandfriends.ui.theme.Primario
 
 @Composable
 fun DetalleCampaniaScreen(
@@ -40,7 +44,7 @@ fun DetalleCampaniaScreen(
     onPersonajeClick: (Long) -> Unit = {}
 ){
     var selectedTabIndex by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Información", "Personajes (${personajes.size})")
+    val tabs = listOf("Información", "Personajes (${personajes.size})", "Tiradas (${campania.tiradas.size})")
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -67,6 +71,9 @@ fun DetalleCampaniaScreen(
             1 -> ListaPersonajesCampania(
                 personajes = personajes,
                 onPersonajeClick = onPersonajeClick
+            )
+            2 -> ListaTiradasCampania(
+                tiradas = campania.tiradas
             )
         }
     }
@@ -125,6 +132,8 @@ fun anotacionesList(
         }
     }
 }
+
+
 
 @Preview(showBackground = true)
 @Composable

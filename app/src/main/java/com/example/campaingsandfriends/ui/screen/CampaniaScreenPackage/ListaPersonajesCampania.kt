@@ -12,13 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.campaingsandfriends.model.Personaje
 import com.example.campaingsandfriends.ui.components.CardPersonaje
+import com.example.campaingsandfriends.ui.components.CardPersonajeCampania
 
 @Composable
 fun ListaPersonajesCampania(
     personajes: List<Personaje>,
     onPersonajeClick: (Long) -> Unit = {},
-    onEditarClick: (Long) -> Unit = {},
-    onBorrarClick: (Long) -> Unit = {}
 ){
     if (personajes.isEmpty()) {
         Box(
@@ -33,12 +32,10 @@ fun ListaPersonajesCampania(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(personajes.size) { index ->
-                CardPersonaje(
+                CardPersonajeCampania(
                     modifier = Modifier,
                     personaje = personajes[index],
                     onClick = onPersonajeClick,
-                    onEditarClick = onEditarClick,
-                    onBorrarClick = onBorrarClick
                 )
             }
         }

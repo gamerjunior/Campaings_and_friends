@@ -100,9 +100,6 @@ data class Personaje(
             return (deRaza + deSubraza + deClase + deSubclase).sortedBy { it.nivelRequerido }
         }
 
-
-
-
 }
 
 //Los 6 atributos principales y sus modificadores
@@ -355,6 +352,7 @@ data class SubrazaDnd(
 
 object CatalogoSubrazas {
     //rellenar con el resto de subrazas
+    
     val ALTO_ELFO = SubrazaDnd(
         nombreId = "ALTO_ELFO",
         nombreVisible = "Alto Elfo",
