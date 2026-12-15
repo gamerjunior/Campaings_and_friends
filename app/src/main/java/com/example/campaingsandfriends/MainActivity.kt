@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
                             TopBar(
                                 navController = navController,
                                 nombrePersonaje = nombrePersonajeSeleccionado,
-                                nombreCamapania = nombreCampaniaSeleccionado,
+                                nombreCamapania = nombreCampaniaSeleccionado
                             )
                         },
                         bottomBar = {BottomBar(navController = navController)}
