@@ -4,9 +4,6 @@ import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-/**
- * Entidad de Room que representa un [Personaje] listo para persistirse en la base de datos.
- */
 @Entity(tableName = "personaje_guardable")
 data class PersonajeGuardable(
     @PrimaryKey(autoGenerate = true)
@@ -26,9 +23,7 @@ data class PersonajeGuardable(
     val iniciativa: Int = 0,
     val campaniaId: Long? = null
 ) {
-    /**
-     * Convierte esta entidad de Room de vuelta al modelo de dominio [Personaje].
-     */
+
     fun toPersonaje(): Personaje {
         val raza = (CatalogoRazas.todasRazas + CatalogoRazas.VACIO)
             .find { it.nombreId == razaId } ?: CatalogoRazas.VACIO
@@ -61,9 +56,7 @@ data class PersonajeGuardable(
     }
 
     companion object {
-        /**
-         * Crea una entidad [PersonajeGuardable] a partir de un [Personaje].
-         */
+
         fun fromPersonaje(personaje: Personaje): PersonajeGuardable {
             return PersonajeGuardable(
                 id = personaje.id,

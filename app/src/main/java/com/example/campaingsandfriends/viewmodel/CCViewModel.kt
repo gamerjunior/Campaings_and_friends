@@ -163,15 +163,4 @@ class CCViewModel : ViewModel() {
         return registro
     }
 
-// funciones para usar en con el room(cuando hagamos las consultas,
-// de momento es solo una orientacion para no perderme)
-//    fun obtenerPersonajesDeCampania(campaniaId: Long): List<Personaje> {
-//        return _listapersonajes.value.filter { it.campaniaId == campaniaId }
-//    }
-//
-//    fun asignarPersonajeACampania(personajeId: Long, campaniaId: Long?) {
-//        _listapersonajes.value = _listapersonajes.value.map {
-//            if (it.id == personajeId) it.copy(campaniaId = campaniaId) else it
-//        }
-//    }
 }

@@ -5,13 +5,14 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.example.campaingsandfriends.dao.PersonajeDao
+import com.example.campaingsandfriends.model.CampaniaGuardable
 import com.example.campaingsandfriends.model.PersonajeGuardable
 
 /**
  * Base de datos Room principal de la aplicación.
  */
 @Database(
-    entities = [PersonajeGuardable::class],
+    entities = [PersonajeGuardable::class, CampaniaGuardable::class],
     version = 1,
     exportSchema = false
 )
