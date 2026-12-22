@@ -9,9 +9,7 @@ import androidx.room.Update
 import com.example.campaingsandfriends.model.PersonajeGuardable
 import kotlinx.coroutines.flow.Flow
 
-/**
- * DAO de Room para operar sobre la tabla `personaje_guardable`.
- */
+
 @Dao
 interface PersonajeDao {
 

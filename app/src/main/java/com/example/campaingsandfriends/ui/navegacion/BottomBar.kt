@@ -34,18 +34,19 @@ fun BottomBar (
             label = { Text("campañas")}
         )
 
-        NavigationBarItem(
-            selected = currentRoute == Rutas.DADOS,
-            onClick = { navController.navigate(Rutas.DADOS) },
-            icon = { Icon(painter = painterResource(R.drawable.dados), contentDescription = "Dados", modifier = Modifier.size(24.dp)) },
-            label = { Text("dados")}
-        )
 
         NavigationBarItem(
             selected = currentRoute == Rutas.PERSONAJES,
             onClick = { navController.navigate(Rutas.PERSONAJES) },
             icon = { Icon(painter = painterResource(R.drawable.icono_dnd), contentDescription = "Personajes", modifier = Modifier.size(24.dp)) },
             label = { Text("personajes")}
+        )
+
+        NavigationBarItem(
+            selected = currentRoute == Rutas.OBJETOS,
+            onClick = { navController.navigate(Rutas.OBJETOS) },
+            icon = { Icon(painter = painterResource(R.drawable.backpack_24px), contentDescription = "Objetos", modifier = Modifier.size(24.dp)) },
+            label = { Text("objetos")}
         )
 
         NavigationBarItem(

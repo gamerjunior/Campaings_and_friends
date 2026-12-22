@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -30,22 +30,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.campaingsandfriends.R
+import com.example.campaingsandfriends.model.Objeto
 import com.example.campaingsandfriends.model.Personaje
 
 @Composable
 fun DetallePersonajeScreen(
     modifier: Modifier = Modifier,
     personaje: Personaje,
+    objetosDisponibles: List<Objeto> = emptyList(),
     onPersonajeCargado: (String) -> Unit = {},
     onAtributoClick: (nombreAtributo: String, valor: Int) -> Unit = { _, _ -> },
-    onDadoClick: (caras: Int) -> Unit = {}
+    onDadoClick: (caras: Int) -> Unit = {},
+    onNuevoObjetoClick: () -> Unit = {},
+    onEditarObjetoClick: (Long) -> Unit = {},
+    onQuitarObjetoClick: (Long) -> Unit = {},
+    onAsignarObjetoExistente: (Long) -> Unit = {},
+    onToggleEquipadoClick: (Objeto) -> Unit = {}
 ) {
     LaunchedEffect(personaje.nombre) {
         onPersonajeCargado(personaje.nombre)
     }
 
     var selectedTabIndex by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Atributos", "Habilidades", "Rasgos", "Conjuros")
+    val tabs = listOf("Atributos", "Habilidades", "Rasgos", "Conjuros", "Objetos")
 
     Box(
         modifier = modifier.fillMaxSize()
@@ -109,8 +116,9 @@ fun DetallePersonajeScreen(
                 )
             }
 
-            PrimaryTabRow(
-                selectedTabIndex = selectedTabIndex
+            PrimaryScrollableTabRow(
+                selectedTabIndex = selectedTabIndex,
+                edgePadding = 0.dp
             ) {
                 tabs.forEachIndexed { index, titulo ->
                     Tab(
@@ -136,6 +144,16 @@ fun DetallePersonajeScreen(
                 1 -> HabilidadesScreen(personaje = personaje, modifier = Modifier.weight(1f))
                 2 -> RasgosScreen(personaje = personaje, modifier = Modifier.weight(1f))
                 3 -> HechizosScreen(personaje = personaje, modifier = Modifier.weight(1f))
+                4 -> InventarioScreen(
+                    personaje = personaje,
+                    modifier = Modifier.weight(1f),
+                    objetosDisponibles = objetosDisponibles,
+                    onNuevoObjetoClick = onNuevoObjetoClick,
+                    onEditarObjetoClick = onEditarObjetoClick,
+                    onQuitarObjetoClick = onQuitarObjetoClick,
+                    onAsignarObjetoExistente = onAsignarObjetoExistente,
+                    onToggleEquipadoClick = onToggleEquipadoClick
+                )
             }
         }
 

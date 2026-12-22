@@ -4,21 +4,24 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.example.campaingsandfriends.dao.CampaniaDao
+import com.example.campaingsandfriends.dao.ObjetoDao
 import com.example.campaingsandfriends.dao.PersonajeDao
 import com.example.campaingsandfriends.model.CampaniaGuardable
+import com.example.campaingsandfriends.model.ObjetoGuardable
 import com.example.campaingsandfriends.model.PersonajeGuardable
 
-/**
- * Base de datos Room principal de la aplicación.
- */
+
 @Database(
-    entities = [PersonajeGuardable::class, CampaniaGuardable::class],
-    version = 1,
+    entities = [PersonajeGuardable::class, CampaniaGuardable::class, ObjetoGuardable::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun personajeDao(): PersonajeDao
+    abstract fun campaniaDao(): CampaniaDao
+    abstract fun objetoDao(): ObjetoDao
 
     companion object {
         @Volatile
@@ -30,7 +33,9 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "campaigns_and_friends_db"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .build()
                 INSTANCE = instance
                 instance
             }

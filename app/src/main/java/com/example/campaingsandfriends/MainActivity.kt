@@ -18,7 +18,9 @@ import com.example.campaingsandfriends.ui.navegacion.TopBar
 import com.example.campaingsandfriends.ui.theme.CampaingsAndFriendsTheme
 import androidx.navigation.compose.rememberNavController
 import com.example.campaingsandfriends.ui.navegacion.AppNavHost
-import com.example.campaingsandfriends.viewmodel.CCViewModel
+import com.example.campaingsandfriends.viewmodel.CampaniaViewModel
+import com.example.campaingsandfriends.viewmodel.ObjetoViewModel
+import com.example.campaingsandfriends.viewmodel.PersonajeViewModel
 
 
 class MainActivity : ComponentActivity() {
@@ -27,7 +29,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val navController = rememberNavController()
-            val viewModel: CCViewModel = viewModel()
+            val personajeViewModel: PersonajeViewModel = viewModel()
+            val campaniaViewModel: CampaniaViewModel = viewModel()
+            val objetoViewModel: ObjetoViewModel = viewModel()
 
             var nombrePersonajeSeleccionado by remember { mutableStateOf("") }
             var nombreCampaniaSeleccionado by remember { mutableStateOf("") }
@@ -47,7 +51,9 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding),
-                        viewModel = viewModel,
+                        personajeViewModel = personajeViewModel,
+                        campaniaViewModel = campaniaViewModel,
+                        objetoViewModel = objetoViewModel,
                         onPersonajeCargado = {nombre ->
                             nombrePersonajeSeleccionado = nombre
                         }

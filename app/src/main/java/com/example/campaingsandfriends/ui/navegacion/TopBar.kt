@@ -40,8 +40,6 @@ fun TopBar(
                 Text(text = nombrePersonaje.ifEmpty { "Detalle del personaje" })
             } else if (currentRoute == Rutas.PERFIL) {
                 Text(text = "Perfil")
-            } else if (currentRoute == Rutas.DADOS) {
-                Text(text = "Dados")
             } else if (currentRoute == Rutas.PERSONAJES) {
                 Text(text = "Personajes")
             }else if (currentRoute == Rutas.NUEVA_CAMPANIA) {
@@ -52,6 +50,12 @@ fun TopBar(
                 Text(text= "Nuevo Personaje")
             }else if(currentRoute == Rutas.EDITAR_PERSONAJE){
                 Text(text = nombrePersonaje.ifEmpty { "Editar Personaje" } )
+            }else if (currentRoute == Rutas.OBJETOS) {
+                Text(text = "Objetos")
+            }else if (currentRoute == Rutas.NUEVO_OBJETO || currentRoute?.startsWith("nuevo-objeto") == true) {
+                Text(text = "Nuevo Objeto")
+            }else if (currentRoute == Rutas.EDITAR_OBJETO) {
+                Text(text = "Editar Objeto")
             }
             else {
                 Text(text = "")

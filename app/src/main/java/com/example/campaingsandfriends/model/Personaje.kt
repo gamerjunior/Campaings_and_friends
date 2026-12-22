@@ -15,6 +15,7 @@ data class Personaje(
     val slotsActuales: Map<Int, Int> = emptyMap(),
     val iniciativa: Int = 0,
     val campaniaId: Long? = null,
+    val objetos: List<Objeto> = emptyList()
 ) {
     //atributos del personaje(base+raza)
     val atributosFinales: Atributos
