@@ -18,6 +18,9 @@ interface ObjetoDao {
     @Query("SELECT * FROM objeto_guardable WHERE id = :objetoId")
     suspend fun obtenerPorId(objetoId: Long): ObjetoGuardable?
 
+    @Query("SELECT * FROM objeto_guardable WHERE id = :objetoId")
+    fun obtenerPorIdFlow(objetoId: Long): Flow<ObjetoGuardable?>
+
     @Query("SELECT * FROM objeto_guardable WHERE personajeId = :personajeId ORDER BY id ASC")
     fun obtenerPorPersonaje(personajeId: Long): Flow<List<ObjetoGuardable>>
 

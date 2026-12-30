@@ -2,6 +2,7 @@ package com.example.campaingsandfriends.ui.navegacion
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -22,6 +23,10 @@ import com.example.campaingsandfriends.ui.screen.PersonajeScreenPackage.Personaj
 import com.example.campaingsandfriends.viewmodel.CampaniaViewModel
 import com.example.campaingsandfriends.viewmodel.ObjetoViewModel
 import com.example.campaingsandfriends.viewmodel.PersonajeViewModel
+
+
+// Objeto central con la definición de constantes de rutas de navegación
+// y métodos de formateo de rutas con parámetros.
 
 object Rutas {
 
@@ -55,6 +60,9 @@ object Rutas {
     fun formularioObjetoConId(objetoId: Long) = "editar-objeto/$objetoId"
 }
 
+// Contenedor de navegación principal del proyecto (NavHost).
+// Conecta las pantallas de la aplicación con los ViewModels (Personaje, Campania, Objeto)
+// y gestiona el flujo de datos reactivo y las transiciones entre rutas.
 @Composable
 fun AppNavHost(
     navController: NavHostController,
@@ -64,15 +72,18 @@ fun AppNavHost(
     campaniaViewModel: CampaniaViewModel = viewModel(),
     objetoViewModel: ObjetoViewModel = viewModel()
 ) {
+    // Recolección reactiva de flujos de estado provenientes de los ViewModels
     val listacampanias by campaniaViewModel.listacampanias.collectAsStateWithLifecycle()
     val listapersonajes by personajeViewModel.listapersonajes.collectAsStateWithLifecycle()
     val listaobjetos by objetoViewModel.listaObjetos.collectAsStateWithLifecycle()
+    val relaciones by objetoViewModel.todasRelaciones.collectAsStateWithLifecycle()
 
     NavHost(
         navController = navController,
         startDestination = Rutas.HOME,
         modifier = modifier
     ) {
+        // Pantalla Principal (Home)
         composable(Rutas.HOME) {
             HomeScreen(
                 modifier = Modifier,
@@ -86,16 +97,20 @@ fun AppNavHost(
                 }
             )
         }
+
+        // Pantalla de Detalle de Campaña
         composable(
             Rutas.DETALLECAMPANIA,
             arguments = listOf(navArgument("campaniaId") { type = NavType.LongType })
         ) { arg ->
-            val campaniaId = arg.arguments?.getLong("campaniaId")
-            val campania = listacampanias.find { it.id == campaniaId }
+            val campaniaId = arg.arguments?.getLong("campaniaId") ?: -1L
+            val campaniaFlow = remember(campaniaId) { campaniaViewModel.getCampaniaById(campaniaId) }
+            val campania by campaniaFlow.collectAsStateWithLifecycle(initialValue = null)
+
             if (campania != null) {
                 DetalleCampaniaScreen(
                     modifier = Modifier,
-                    campania = campania,
+                    campania = campania!!,
                     personajes = listapersonajes.filter { it.campaniaId == campaniaId },
                     onPersonajeClick = { personajeId ->
                         navController.navigate(Rutas.detallePersonajeConId(personajeId))
@@ -104,6 +119,7 @@ fun AppNavHost(
             }
         }
 
+        // Pantalla de Lista de Personajes
         composable(Rutas.PERSONAJES) {
             PersonajesScreen(
                 modifier = Modifier,
@@ -119,20 +135,31 @@ fun AppNavHost(
             )
         }
 
+        // Pantalla de Detalle de Personaje (Maneja tiradas, inventario N:M y equipamiento)
         composable(
             route = Rutas.DETALLEPERSONAJE,
             arguments = listOf(navArgument("personajeId") { type = NavType.LongType })
         ) { arg ->
-            val personajeId = arg.arguments?.getLong("personajeId")
-            val personaje = listapersonajes.find { it.id == personajeId }
+            val personajeId = arg.arguments?.getLong("personajeId") ?: -1L
+            val personajeFlow = remember(personajeId) { personajeViewModel.getPersonajeById(personajeId) }
+            val personaje by personajeFlow.collectAsStateWithLifecycle(initialValue = null)
+
             if (personaje != null) {
-                val personajeConObjetos = personaje.copy(
-                    objetos = listaobjetos.filter { it.personajeId == personaje.id }
-                )
+                val pId = personaje!!.id
+                val objetoIdsDelPersonaje = relaciones.filter { it.personajeId == pId }.map { it.objetoId }.toSet()
+                val objetosDelPersonaje = listaobjetos.filter { it.id in objetoIdsDelPersonaje || it.personajeId == pId }
+                    .map { obj ->
+                        val rel = relaciones.find { it.personajeId == pId && it.objetoId == obj.id }
+                        if (rel != null) obj.copy(equipado = rel.equipado) else obj
+                    }
+
+                val personajeConObjetos = personaje!!.copy(objetos = objetosDelPersonaje)
+                val objetosDisponibles = listaobjetos.filter { it.id !in objetoIdsDelPersonaje }
+
                 DetallePersonajeScreen(
                     modifier = Modifier,
                     personaje = personajeConObjetos,
-                    objetosDisponibles = listaobjetos.filter { it.personajeId == null },
+                    objetosDisponibles = objetosDisponibles,
                     onPersonajeCargado = onPersonajeCargado,
                     onAtributoClick = { nombreAtributo, valor ->
                         val registro = personajeViewModel.registrarTiradaAtributo(personajeConObjetos, nombreAtributo, valor)
@@ -147,34 +174,34 @@ fun AppNavHost(
                         }
                     },
                     onNuevoObjetoClick = {
-                        navController.navigate(Rutas.nuevoObjeto(personaje.id))
+                        navController.navigate(Rutas.nuevoObjeto(pId))
                     },
                     onEditarObjetoClick = { objetoId ->
                         navController.navigate(Rutas.formularioObjetoConId(objetoId))
                     },
                     onQuitarObjetoClick = { objetoId ->
-                        val objeto = listaobjetos.find { it.id == objetoId }
-                        if (objeto != null) {
-                            objetoViewModel.actualizarObjeto(
-                                objeto.copy(personajeId = null, equipado = false)
-                            )
-                        }
+                        objetoViewModel.desasignarDePersonaje(objetoId, pId)
                     },
                     onAsignarObjetoExistente = { objetoId ->
-                        objetoViewModel.asignarAPersonaje(objetoId, personaje.id)
+                        objetoViewModel.asignarAPersonaje(objetoId, pId)
                     },
                     onToggleEquipadoClick = { objeto ->
-                        objetoViewModel.toggleEquipado(objeto)
+                        val rel = relaciones.find { it.personajeId == pId && it.objetoId == objeto.id }
+                        val equipadoActual = rel?.equipado ?: objeto.equipado
+                        objetoViewModel.toggleEquipadoRelacion(pId, objeto.id, equipadoActual)
                     }
                 )
             }
         }
+
+        // Pantalla de Perfil de Usuario
         composable(Rutas.PERFIL) {
             PerfilScreen(
                 modifier = Modifier
             )
         }
 
+        // Formulario para Crear Nueva Campaña
         composable(Rutas.NUEVA_CAMPANIA) {
             CampaniaFormScreen(
                 modifier = Modifier,
@@ -187,11 +214,15 @@ fun AppNavHost(
             )
         }
 
+        // Formulario para Editar Campaña Existente
         composable(
             Rutas.EDITAR_CAMPANIA,
             arguments = listOf(navArgument("campaniaId") { type = NavType.LongType })
         ) { arg ->
-            val campania = listacampanias.find { it.id == arg.arguments?.getLong("campaniaId") }
+            val campaniaId = arg.arguments?.getLong("campaniaId") ?: -1L
+            val campaniaFlow = remember(campaniaId) { campaniaViewModel.getCampaniaById(campaniaId) }
+            val campania by campaniaFlow.collectAsStateWithLifecycle(initialValue = null)
+
             if (campania != null) {
                 CampaniaFormScreen(
                     modifier = Modifier,
@@ -205,6 +236,7 @@ fun AppNavHost(
             }
         }
 
+        // Formulario para Crear Nuevo Personaje
         composable(Rutas.NUEVO_PERSONAJE) {
             PersonajeFormScreen(
                 modifier = Modifier,
@@ -218,22 +250,30 @@ fun AppNavHost(
             )
         }
 
+        // Formulario para Editar Personaje Existente
         composable(
             Rutas.EDITAR_PERSONAJE,
             arguments = listOf(navArgument("personajeId") { type = NavType.LongType })
         ) { arg ->
-            PersonajeFormScreen(
-                modifier = Modifier,
-                personajeInicial = listapersonajes.find { it.id == arg.arguments?.getLong("personajeId") },
-                campanias = listacampanias,
-                onSaveClick = { personajeActualizado ->
-                    personajeViewModel.actualizarPersonaje(personajeActualizado)
-                    navController.popBackStack()
-                },
-                onCancelarClick = { navController.popBackStack() }
-            )
+            val personajeId = arg.arguments?.getLong("personajeId") ?: -1L
+            val personajeFlow = remember(personajeId) { personajeViewModel.getPersonajeById(personajeId) }
+            val personaje by personajeFlow.collectAsStateWithLifecycle(initialValue = null)
+
+            if (personaje != null) {
+                PersonajeFormScreen(
+                    modifier = Modifier,
+                    personajeInicial = personaje,
+                    campanias = listacampanias,
+                    onSaveClick = { personajeActualizado ->
+                        personajeViewModel.actualizarPersonaje(personajeActualizado)
+                        navController.popBackStack()
+                    },
+                    onCancelarClick = { navController.popBackStack() }
+                )
+            }
         }
 
+        // Pantalla de Lista de Objetos / Inventario Global
         composable(Rutas.OBJETOS) {
             ObjetosScreen(
                 modifier = Modifier,
@@ -254,6 +294,7 @@ fun AppNavHost(
             )
         }
 
+        // Formulario para Crear Nuevo Objeto
         composable(
             route = Rutas.NUEVO_OBJETO,
             arguments = listOf(
@@ -278,11 +319,15 @@ fun AppNavHost(
             )
         }
 
+        // Formulario para Editar Objeto Existente
         composable(
             route = Rutas.EDITAR_OBJETO,
             arguments = listOf(navArgument("objetoId") { type = NavType.LongType })
         ) { arg ->
-            val objeto = listaobjetos.find { it.id == arg.arguments?.getLong("objetoId") }
+            val objetoId = arg.arguments?.getLong("objetoId") ?: -1L
+            val objetoFlow = remember(objetoId) { objetoViewModel.getObjetoById(objetoId) }
+            val objeto by objetoFlow.collectAsStateWithLifecycle(initialValue = null)
+
             if (objeto != null) {
                 ObjetoFormScreen(
                     modifier = Modifier,

@@ -19,6 +19,9 @@ interface PersonajeDao {
     @Query("SELECT * FROM personaje_guardable WHERE id = :personajeId")
     suspend fun obtenerPorId(personajeId: Long): PersonajeGuardable?
 
+    @Query("SELECT * FROM personaje_guardable WHERE id = :personajeId")
+    fun obtenerPorIdFlow(personajeId: Long): Flow<PersonajeGuardable?>
+
     @Query("SELECT * FROM personaje_guardable WHERE campaniaId = :campaniaId ORDER BY id ASC")
     fun obtenerPorCampania(campaniaId: Long): Flow<List<PersonajeGuardable>>
 

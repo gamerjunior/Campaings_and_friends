@@ -18,6 +18,9 @@ interface CampaniaDao {
     @Query("SELECT * FROM campania_guardable WHERE id = :campaniaId")
     suspend fun obtenerPorId(campaniaId: Long): CampaniaGuardable?
 
+    @Query("SELECT * FROM campania_guardable WHERE id = :campaniaId")
+    fun obtenerPorIdFlow(campaniaId: Long): Flow<CampaniaGuardable?>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertar(campania: CampaniaGuardable): Long
 
